@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "pdf": "node tools/profile.mjs",
-    "dev": "npx esbuild --servedir=docs"
+    "dev": "npx esbuild --servedir=."
   },
   "keywords": [],
   "author": "",

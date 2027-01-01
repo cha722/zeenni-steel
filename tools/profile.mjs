@@ -8,9 +8,9 @@ const x = s => s.replace(/&/g, '&amp;'), im = n => u(`tools/.pdf-img/${n}.jpg`),
 execFileSync('python3', ['-c', `import glob,os
 from PIL import Image
 os.makedirs('tools/.pdf-img',exist_ok=True)
-for f in glob.glob('docs/assets/img/*.webp'):
+for f in glob.glob('assets/img/*.webp'):
  i=Image.open(f).convert('RGB');n=os.path.basename(f)[:-5];m=900 if n[0]=='p' and n!='plate' and n!='press' else 1800;i.thumbnail((m,m));i.save('tools/.pdf-img/'+n+'.jpg',quality=80)`], { cwd: root });
-const ops = [...fs.readFileSync(path.join(root, 'docs/index.html'), 'utf8').matchAll(/<svg class="op [\s\S]*?<\/svg>/g)].map(m => m[0].replace(/<animateMotion[\s\S]*?\/>/, '').replace('<g><path d="M-9 0', '<g transform="translate(150 96)"><path d="M-9 0'));
+const ops = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/<svg class="op [\s\S]*?<\/svg>/g)].map(m => m[0].replace(/<animateMotion[\s\S]*?\/>/, '').replace('<g><path d="M-9 0', '<g transform="translate(150 96)"><path d="M-9 0'));
 const P = C.catalogue, cat = k => P.find(a => a[0] === k), E = JSON.parse(fs.readFileSync(path.join(root, 'tools/emblem.json')));
 const em = (c, f) => `<svg class="${c}" viewBox="0 0 360 360">${E.map(d => `<path fill="${f}" d="${d}"/>`).join('')}</svg>`;
 let n = 1; const pg = (cls, h, mark = 'color') => `<section class="${cls}">${h}<footer><img src="${b('wordmark-' + mark)}"><span>${++n}</span></footer></section>`;
@@ -18,7 +18,7 @@ let hue = 0; const tiles = k => { const [t, , ps] = cat(k); hue++; return [`<div
 const mos = (cols, rows, ks, wide = []) => { n++; const t = ks.flatMap(tiles); wide.forEach(i => { t[i] = t[i].replace(/^<(\w+) class="/, '<$1 class="w ') }); return `<section class="mos" style="grid-template:repeat(${rows},1fr)/repeat(${cols},1fr)">${t.join('')}</section>` };
 const sv = ks => pg('svcs', `${ks[0] === 0 ? '<h2>Our Services</h2>' : ''}<div class="s3">${ks.map(i => { const [k, t, d] = C.services[i]; return `<div><i style="background-image:url('${im('s-' + k)}')"></i>${ops[i]}<h3>${x(t)}</h3><p>${d}</p></div>` }).join('')}</div>`);
 const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Zeenni Steel company profile</title><style>
-@font-face{font-family:A;src:url(${u('docs/assets/fonts/archivo.woff2')});font-weight:100 900;font-stretch:62% 125%}@font-face{font-family:A;src:url(${u('docs/assets/fonts/archivo-ext.woff2')});font-weight:100 900;font-stretch:62% 125%;unicode-range:U+0100-02AF}
+@font-face{font-family:A;src:url(${u('assets/fonts/archivo.woff2')});font-weight:100 900;font-stretch:62% 125%}@font-face{font-family:A;src:url(${u('assets/fonts/archivo-ext.woff2')});font-weight:100 900;font-stretch:62% 125%;unicode-range:U+0100-02AF}
 @page{size:297mm 210mm;margin:0}*{box-sizing:border-box;margin:0;padding:0}body{font:400 12pt/1.5 A;color:#14171A;-webkit-print-color-adjust:exact}
 section{width:297mm;height:210mm;position:relative;overflow:hidden;break-after:page;padding:18mm;background:#F3F4F4}section:last-child{break-after:auto}
 h1,h2{font-stretch:114%;font-weight:750;letter-spacing:-.025em;line-height:1}h1{font-size:54pt}h2{font-size:40pt}h3{font-size:16pt;line-height:1.15;font-stretch:110%;font-weight:700;letter-spacing:-.01em}a{color:inherit;text-decoration:none}
@@ -54,6 +54,6 @@ ${pg('ppl', `<div class="ph" style="background-image:url('${im('worker')}');back
 const tmp = path.join(root, 'tools/.profile.html'); fs.writeFileSync(tmp, html);
 const br = await chromium.launch(), p = await br.newPage(); await p.goto(pathToFileURL(tmp).href, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
 const over = await p.evaluate(() => [...document.querySelectorAll('section')].map((s, i) => { const f = s.querySelector('footer'), lim = f ? f.getBoundingClientRect().top : s.getBoundingClientRect().bottom; const m = Math.max(...[...s.querySelectorAll('p,h1,h2,h3,figcaption')].map(e => e.getBoundingClientRect().bottom)); return m > lim ? `page ${i + 1} text runs ${Math.round(m - lim)}px too low` : '' }).filter(Boolean)); if (over.length) console.log(over.join('\n'));
-await p.pdf({ path: path.join(root, 'docs/assets/zeenni-steel-company-profile.pdf'), preferCSSPageSize: true, printBackground: true, tagged: true }); await br.close(); fs.unlinkSync(tmp); fs.rmSync(path.join(root, 'tools/.pdf-img'), { recursive: true }); execFileSync('python3', ['-c', `from pypdf import PdfReader,PdfWriter
-f='docs/assets/zeenni-steel-company-profile.pdf';w=PdfWriter(clone_from=PdfReader(f))
+await p.pdf({ path: path.join(root, 'assets/zeenni-steel-company-profile.pdf'), preferCSSPageSize: true, printBackground: true, tagged: true }); await br.close(); fs.unlinkSync(tmp); fs.rmSync(path.join(root, 'tools/.pdf-img'), { recursive: true }); execFileSync('python3', ['-c', `from pypdf import PdfReader,PdfWriter
+f='assets/zeenni-steel-company-profile.pdf';w=PdfWriter(clone_from=PdfReader(f))
 w.metadata={'/Title':'Zeenni Steel Company Profile','/Author':'Zeenni Steel','/Creator':'Zeenni Steel','/Producer':'Zeenni Steel'};w.write(f)`], { cwd: root }); console.log('profile ready');

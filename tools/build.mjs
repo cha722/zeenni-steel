@@ -1,6 +1,6 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import * as esbuild from 'esbuild';
 import * as C from './content.mjs';
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), out = path.join(root, 'docs');
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), out = root;
 const sizes = JSON.parse(fs.readFileSync(path.join(root, 'tools/sizes.json')));
 const x = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const img = (n, alt = '', a = 'loading="lazy"') => `<img src="assets/img/${n}.webp" width="${sizes[n][0]}" height="${sizes[n][1]}" alt="${x(alt)}" ${a}>`;

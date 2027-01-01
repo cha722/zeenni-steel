@@ -1,10 +1,10 @@
 # Zeenni Steel website
 
-Plain HTML, CSS and JavaScript. The finished site is in `docs/`; any web host can serve that folder as is.
+Plain HTML, CSS and JavaScript. The site opens from `index.html`; any web host can serve it as is.
 
 ## Publish
-- **GitHub Pages:** Settings, Pages, Deploy from a branch, `main`, folder `/docs`.
-- **Existing hosting:** upload the contents of `docs/` (including `.htaccess`, which redirects the old `.php` addresses). Keep the server's `controllers/` folder: the contact, job application and newsletter forms post to it. Where it is missing, the forms offer an email instead.
+- **GitHub Pages:** Settings, Pages, Deploy from a branch, `main`, folder `/ (root)`.
+- **Existing hosting:** upload the `.html` files, `assets/` and `.htaccess` (which redirects the old `.php` addresses). Keep the server's `controllers/` folder: the contact, job application and newsletter forms post to it. Where it is missing, the forms offer an email instead.
 
 ## Edit
 1. `npm install`
