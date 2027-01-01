@@ -59,27 +59,33 @@ ${main}
 <script type="module" src="assets/app.js"></script>
 </body></html>`);
 }
-const hero = (title, im, extra = '') => `<section class="phero">${img(im, '', 'fetchpriority="high"')}<div class="wrap"><h1 data-roll>${title}</h1>${extra}</div></section>`;
+const loop = (n, a = '') => `<video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-loop ${a}>${n}</video>`;
+const one = f => `<source src="assets/video/${f}.mp4" type="video/mp4">`, two = f => `<source src="assets/video/${f}-phone.mp4" type="video/mp4" media="(max-width:700px)">` + one(f);
+const hero = (title, im, extra = '', clip = '') => `<section class="phero">${img(im, '', 'fetchpriority="high"')}${clip && loop(one(clip))}<i class="shear" aria-hidden="true"></i><div class="wrap"><h1 data-roll>${title}</h1>${extra}</div></section>`;
 const contactBand = `<section class="band photo">${img('line', 'Zeenni Steel team working on the processing line')}<div class="wrap"><h2 data-roll>We’d Love to Hear from You</h2><p>We are ready to answer all your questions</p><div class="btns">${btn('contact.html', 'Contact Us', 'red')}${btn(PDF, 'Company profile (PDF)', 'line', 'target="_blank"')}</div></div></section>`;
 
+const WALL = ['worker', 'w-rolls', 'w-load', 'tubes', 's-make', 's-trade', 'w-vest', 'plate', 'press', 'coils', 'w-helmet', 's-cut', 'line', 's-bend', 'w-men', 'w-hands', 's-drill'];
 page('index.html', 'Zeenni Steel | More Than Steel, We Build Trust', C.foundation[0], `
-<section class="hero" id="hero"><video autoplay muted loop playsinline poster="assets/video/hero.jpg" aria-hidden="true"><source src="assets/video/hero-phone.mp4" type="video/mp4" media="(max-width:700px)"><source src="assets/video/hero.mp4" type="video/mp4"></video>
+<section class="hero" id="hero"><video autoplay muted loop playsinline preload="auto" poster="assets/video/hero.jpg" aria-hidden="true" tabindex="-1"><source src="assets/video/hero-phone.mp4" type="video/mp4" media="(max-width:700px)"><source src="assets/video/hero.mp4" type="video/mp4"></video>
 <div class="wrap"><h1><span class="lead">More Than Steel, We Build</span><span class="roll"><b class="on">Trust</b><b>Structure</b><b>Legacy</b></span></h1>
 <div class="btns">${btn('products.html', 'Our Products', 'red')}${btn('contact.html', 'Contact Us', 'line')}<a class="more" href="#about">Explore</a></div></div>
-<div class="beat" aria-hidden="true"><i></i><i></i><i></i></div><button class="pause" type="button" aria-pressed="false">Pause video</button></section>
+<div class="beat" aria-hidden="true"><i></i><i></i><i></i></div><button class="pause" type="button" aria-pressed="false">Pause video</button><i class="shear" aria-hidden="true"></i></section>
 
 <section class="band found" id="about"><div class="wrap"><h2 data-roll>Our Foundation</h2><p class="big" data-words>${C.foundation[0]}</p></div>
 <figure class="aerial" data-open>${img('aerial', 'Aerial view of the Zeenni complex in Bchamoun, Lebanon')}</figure>
 <div class="wrap two"><p>${C.foundation[1]}</p><p>${C.foundation[2]}</p></div>
 <dl class="wrap nums">${[[C.catalogue.reduce((n, a) => n + a[2].length, 0), 'Products'], [C.catalogue.length, 'Product categories'], [C.services.length, 'Services'], [C.partners.length, 'Partners']].map(([n, t]) => `<div><dt>${t}</dt><dd data-n>${n}</dd></div>`).join('')}</dl></section>
 
+<section class="wall"><div class="wall-g" aria-hidden="true">${[0, 1, 2, 3, 4].map(k => `<div>${Array.from({ length: 7 }, (_, j) => `<figure>${img(WALL[(j * 5 + k) % WALL.length])}</figure>`).join('')}</div>`).join('')}</div>
+<div class="wrap"><h2 data-roll>The People Behind The Steel</h2>${btn('careers.html', 'Careers', 'red')}</div></section>
+
 <section class="values" id="values"><div class="stage"><canvas aria-hidden="true"></canvas>${emblem('flat')}
 <div class="wrap"><h2>Our Values</h2><ul>${C.values.map(([t, d], i) => `<li${i ? '' : ' class="on"'}><h3>${t}</h3><p>${d}</p></li>`).join('')}</ul><div class="ticks" aria-hidden="true">${'<i></i>'.repeat(6)}</div></div></div></section>
 
-<section class="band serv" id="service"><div class="wrap"><h2 data-roll>Our Services</h2></div><div class="acc">${C.services.map(([k, t, d], i) => `<article class="pan${i ? '' : ' on'}">${img('s-' + k, '')}<svg class="op ${k}" viewBox="0 0 200 130" aria-hidden="true">${svc[k]}</svg><div class="pan-t"><h3><button type="button" aria-expanded="${!i}">${x(t)}</button></h3><p>${d}</p></div></article>`).join('')}</div></section>
+<section class="band serv" id="service"><div class="wrap"><h2 data-roll>Our Services</h2></div><div class="acc">${C.services.map(([k, t, d], i) => `<article class="pan${i ? '' : ' on'}">${img('s-' + k, '')}${loop(one('s-' + k))}<svg class="op ${k}" viewBox="0 0 200 130" aria-hidden="true">${svc[k]}</svg><div class="pan-t"><h3><button type="button" aria-expanded="${!i}">${x(t)}</button></h3><p>${d}</p></div></article>`).join('')}</div></section>
 
-<section class="reel"><div class="reel-in"><div class="reel-v"><video muted loop playsinline preload="none" poster="assets/video/hero.jpg" aria-hidden="true"><source src="assets/video/hero-phone.mp4" type="video/mp4" media="(max-width:700px)"><source src="assets/video/hero.mp4" type="video/mp4"></video></div><div class="wrap reel-t"><h2>More Than Steel, We Build Trust</h2><button class="btn red" type="button" id="watch"><span>Play video</span>${arrow}</button></div></div></section>
-<dialog id="theatre" aria-label="Company film"><video controls playsinline preload="none" src="assets/video/film.mp4"></video><button class="btn red" type="button" data-close><span>Close</span></button></dialog>
+<section class="reel"><div class="reel-in"><div class="reel-v">${loop(two('reel'), 'poster="assets/video/reel.jpg"')}</div><i class="jaw a" aria-hidden="true"></i><i class="jaw b" aria-hidden="true"></i><div class="wrap reel-t"><h2>More Than Steel, We Build Trust</h2><button class="btn red" type="button" id="watch"><span>Play video</span>${arrow}</button></div></div></section>
+<dialog id="theatre" aria-label="Company film"><video controls playsinline preload="none" poster="assets/video/reel.jpg">${two('film')}</video><button class="btn red" type="button" data-close><span>Close</span></button></dialog>
 
 <section class="cats"><div class="pin"><div class="wrap cats-h"><h2 data-roll>Your Steel, Our Specialty</h2>${btn('products.html', 'Our Products', 'line')}</div>
 <div class="rail">${C.catalogue.map(([n, im, ps]) => `<a class="cat" href="products.html?cat=${encodeURIComponent(n)}">${img('p-' + im, n)}<span class="cat-t">${secSvg(n)}<strong>${x(n)}</strong><small>${ps.map(p => x(p[0])).join(', ')}</small></span></a>`).join('')}</div></div></section>
@@ -90,11 +96,12 @@ ${contactBand}`, { cls: 'over' });
 page('about.html', 'About Us | Zeenni Steel', 'Our environmental and social policy at Zeenni Steel Industries and Trading.', `
 ${hero('About', 'aerial')}
 <section class="band esgb"><div class="wrap split"><figure data-open>${img('esg', 'A small tree growing from soil held in an open hand')}</figure><div><h2 data-roll>Our Environmental and Social Policy</h2>${C.esgIntro.map(p => `<p>${p}</p>`).join('')}${btn(PDF, 'Company profile (PDF)', 'red', 'target="_blank"')}</div></div></section>
+<figure class="aerial strip" data-open>${img('press', 'Steel sheet leaving the shear on the Zeenni processing line')}</figure>
 <section class="band ink"><div class="wrap rows">${C.policies.map(([t, d]) => `<article><h3>${t}</h3><p>${d}</p></article>`).join('')}</div></section>${contactBand}`, { cls: 'over' });
 
 const all = C.catalogue.flatMap(([cat, , ps]) => ps.map(p => [cat, ...p]));
 page('products.html', 'Products | Zeenni Steel', 'Flat and long products, sections, roofing, solar mounting, construction steel, wire, welding consumables and machinery.', `
-<section class="phero film">${img('coils', 'Inspector checking steel coils in the warehouse', 'fetchpriority="high"')}<video playsinline preload="none" src="assets/video/film.mp4"></video><div class="wrap"><h1 data-roll>Your Steel, Our Specialty</h1><div class="btns"><button class="btn red" type="button" id="play"><span>Play video</span>${arrow}</button></div></div></section>
+<section class="phero film">${img('coils', 'Inspector checking steel coils in the warehouse', 'fetchpriority="high"')}<video playsinline preload="none">${two('film')}</video><div class="wrap"><h1 data-roll>Your Steel, Our Specialty</h1><div class="btns"><button class="btn red" type="button" id="play"><span>Play video</span>${arrow}</button></div></div></section>
 <section class="band"><div class="wrap"><div class="ph"><h2 data-roll>Products</h2><div><label class="vh" for="q">Search products</label><input id="q" type="search" placeholder="Search"></div></div>
 <div class="chips" role="group" aria-label="Filter by category"><button type="button" data-f="" aria-pressed="true">All</button>${C.catalogue.map(([n]) => `<button type="button" data-f="${x(n)}" aria-pressed="false">${secSvg(n)}${x(n)}</button>`).join('')}</div>
 <p class="vh" id="count" aria-live="polite"></p><p id="none" hidden>No products match your search. <button type="button" class="lnk" id="clear">Show all products</button></p>
@@ -102,7 +109,7 @@ page('products.html', 'Products | Zeenni Steel', 'Flat and long products, sectio
 <dialog id="pd" aria-labelledby="pd-t"><img alt=""><div><p id="pd-c"></p><h2 id="pd-t"></h2><div class="btns">${btn('contact.html', 'Contact Us', 'red')}<button class="btn" type="button" data-close><span>Close</span></button><span class="pn"><button type="button" id="prev" aria-label="Previous product">${arrow}</button><button type="button" id="next" aria-label="Next product">${arrow}</button></span></div></div></dialog>${contactBand}`, { cls: 'over' });
 
 page('media.html', 'Media | Zeenni Steel', 'News and announcements from Zeenni Steel.', `
-${hero('Where Steel Meets Headlines', 'plate')}
+${hero('Where Steel Meets Headlines', 'weld', '', 'weld')}
 <section class="band"><div class="wrap"><h2 data-roll>All News</h2><a class="story" href="news-esg-certification.html"><figure data-open>${img('news-esg', 'Zeenni Steel receiving the ESG Certification of Commitment')}</figure><div><time datetime="${C.news.iso}">${C.news.date}</time><h3>${C.news.title}</h3><p>We are thrilled to announce that Zeenni Steel has earned the Environmental Social Governance Certification ...</p><span class="btn red"><span>Read More</span>${arrow}</span></div></a></div></section>`, { cls: 'over' });
 
 page('news-esg-certification.html', `${C.news.title} | Zeenni Steel`, C.news.body[0], `
@@ -119,7 +126,7 @@ page('apply.html', 'Send Your Application | Zeenni Steel', 'Apply for a job at Z
 <form data-form="apply" method="post" enctype="multipart/form-data">${fld('firstName', 'First Name', 'text', 1, 'autocomplete="given-name"')}${fld('lastName', 'Last Name', 'text', 1, 'autocomplete="family-name"')}${fld('email', 'Email', 'email', 1, 'autocomplete="email"')}${fld('phone', 'Phone', 'tel', 0, 'autocomplete="tel"')}${fld('address', 'Address', 'text', 0, 'autocomplete="street-address"')}${fld('linkedin', 'LinkedIn Profile', 'text', 0)}${fld('resume', 'Upload Resume', 'file', 1, 'accept=".pdf,.doc,.docx"')}${fld('coverLetter', 'Upload Cover Letter', 'file', 0, 'accept=".pdf,.doc,.docx"')}<div class="captcha wide"></div><div class="wide"><button class="btn red" type="submit"><span>Submit Application</span>${arrow}</button></div></form></div></section>`, { nav: 'careers.html' });
 
 page('contact.html', 'Contact Us | Zeenni Steel', 'Contact Zeenni Steel in Bchamoun, Lebanon.', `
-${hero('We’d Love to Hear from You', 'hall')}
+${hero('We’d Love to Hear from You', 'men', '', 'men')}
 <section class="band" id="contact"><div class="wrap formw"><div><h2 data-roll>Contact us</h2><p class="big2">We are ready to answer all your questions</p>
 <dl><dt>Phone</dt><dd>${c.phones.map(([t, h]) => `<a href="tel:${h}">${t}</a>`).join('<br>')}</dd><dt>Email</dt><dd><a href="mailto:${c.email}">${c.email}</a></dd><dt>Address</dt><dd><a href="${c.map}" target="_blank" rel="noopener">${c.address}</a><br>${c.pobox}</dd></dl></div>
 <form data-form="contact" method="post">${fld('name', 'Your Name', 'text', 1, 'autocomplete="name"')}${fld('email', 'Email', 'email', 1, 'autocomplete="email"')}${fld('phone', 'Phone', 'tel', 1, 'autocomplete="tel"')}
