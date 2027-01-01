@@ -16,8 +16,8 @@ export default function(canvas,paths){
     const p=g.attributes.position.array,n=g.attributes.position.count;for(let i=0;i<n;i+=3)for(let a=0;a<3;a++){const q=p[(i+1)*3+a];p[(i+1)*3+a]=p[(i+2)*3+a];p[(i+2)*3+a]=q}g.computeVertexNormals();
     const m=new Mesh(g,[face,side]);grp.add(m);return m});
   let goal=K[0].slice(),now=K[0].slice(),on=false,raf=0,t0=0,mob=false,mx=0,my=0;
-  const draw=()=>{grp.position.set((mob?0:cam.aspect*1.05)+now[4],(mob?.75:.1)+now[5],0);grp.rotation.set(now[0]+my*.07,now[1]+mx*.1,now[2]);grp.scale.setScalar(now[6]);ms.forEach((m,i)=>{m.scale.z=now[3];m.position.set(...DIR[i].map(v=>v*now[7]))});r.render(s,cam)};
-  const size=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(w,h,false);cam.aspect=w/h;mob=w<800;cam.position.z=mob?17.5:8.4;cam.updateProjectionMatrix();draw()};
+  const draw=()=>{grp.position.set((mob?0:cam.aspect*1.05)+now[4],(mob?cam.position.z*.043:.1)+now[5],0);grp.rotation.set(now[0]+my*.07,now[1]+mx*.1,now[2]);grp.scale.setScalar(now[6]);ms.forEach((m,i)=>{m.scale.z=now[3];m.position.set(...DIR[i].map(v=>v*now[7]))});r.render(s,cam)};
+  const size=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(w,h,false);cam.aspect=w/h;mob=w<800||cam.aspect<1.05;cam.position.z=mob?Math.max(11.5,8.6/cam.aspect):8.4;cam.updateProjectionMatrix();draw()};
   const loop=t=>{if(!on)return;const dt=Math.min(.05,(t-t0)/1000||0);t0=t;for(let i=0;i<8;i++)now[i]=MathUtils.damp(now[i],goal[i],6,dt);draw();raf=requestAnimationFrame(loop)};
   addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}},{passive:true});
   new ResizeObserver(size).observe(canvas);size();
