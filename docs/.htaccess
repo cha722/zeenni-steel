@@ -1,0 +1,11 @@
+# Keeps old links working when this site replaces the PHP one (Apache / Hostinger)
+RewriteEngine On
+RewriteRule ^index\.php$ index.html [R=301,L]
+RewriteRule ^aboutus\.php$ about.html [R=301,L]
+RewriteRule ^allProducts\.php$ products.html [R=301,L]
+RewriteRule ^allNews\.php$ media.html [R=301,L]
+RewriteRule ^newsDetails\.php$ news-esg-certification.html [R=301,L,QSD]
+RewriteRule ^careers\.php$ careers.html [R=301,L]
+RewriteRule ^jobApply\.php$ apply.html [R=301,L]
+RewriteRule ^contact\.php$ contact.html [R=301,L]
+ErrorDocument 404 /404.html

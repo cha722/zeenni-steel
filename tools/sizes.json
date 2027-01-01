@@ -1,0 +1,218 @@
+{
+"p-durmazlar": [
+1200,
+499
+],
+"p-square-tube": [
+1200,
+799
+],
+"p-h-beam": [
+770,
+504
+],
+"p-akyapak": [
+1200,
+1200
+],
+"p-sahinler": [
+1200,
+893
+],
+"p-drawn-wire": [
+1200,
+625
+],
+"p-omega-solar-brackets-accessories": [
+1200,
+1020
+],
+"p-merchant-bars": [
+1148,
+754
+],
+"p-welded-mesh-wire": [
+1200,
+800
+],
+"p-round-tube": [
+1200,
+800
+],
+"p-c-z-purlins": [
+1200,
+847
+],
+"p-slitted-coils-sheets": [
+800,
+1200
+],
+"p-euram": [
+1140,
+656
+],
+"p-deformed-bars": [
+1200,
+800
+],
+"p-ajan": [
+500,
+300
+],
+"p-wire-nails": [
+648,
+447
+],
+"p-rectangular-tube": [
+819,
+334
+],
+"p-sheets": [
+1200,
+931
+],
+"p-deck-panel": [
+959,
+514
+],
+"p-remo": [
+932,
+485
+],
+"p-welded-electrode": [
+1115,
+895
+],
+"p-welding-wire": [
+800,
+1200
+],
+"p-reinforced-bars": [
+1200,
+838
+],
+"p-i-beam": [
+730,
+566
+],
+"p-angles": [
+1200,
+800
+],
+"p-trapezoidal-sheets": [
+1200,
+800
+],
+"partner-borcelik": [
+500,
+313
+],
+"partner-diller": [
+250,
+77
+],
+"partner-kardemir": [
+500,
+400
+],
+"partner-aqs": [
+284,
+177
+],
+"partner-sabic": [
+500,
+266
+],
+"partner-rizhao": [
+257,
+196
+],
+"partner-toscelik": [
+500,
+250
+],
+"partner-misa": [
+500,
+261
+],
+"partner-arcelor": [
+344,
+143
+],
+"partner-batsug": [
+490,
+185
+],
+"partner-celsa": [
+500,
+233
+],
+"tubes": [
+1920,
+1280
+],
+"worker": [
+1732,
+1137
+],
+"hall": [
+1920,
+1280
+],
+"press": [
+1920,
+1280
+],
+"line": [
+1920,
+1280
+],
+"plate": [
+1920,
+1280
+],
+"office": [
+1920,
+1282
+],
+"aerial": [
+1519,
+869
+],
+"esg": [
+940,
+788
+],
+"coils": [
+1920,
+1281
+],
+"news-esg": [
+1024,
+768
+],
+"s-trade": [
+1280,
+720
+],
+"s-bend": [
+1280,
+720
+],
+"s-drill": [
+1280,
+720
+],
+"s-cut": [
+1280,
+720
+],
+"s-make": [
+1280,
+720
+],
+"s-cnc": [
+1280,
+720
+]
+}
