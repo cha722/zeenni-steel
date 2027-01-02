@@ -15,15 +15,17 @@ matchMedia('(min-width:901px)').addEventListener('change',()=>menu(false));
 if(!calm&&wideMq){lenis=new Lenis({anchors:true,lerp:.12});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
 
 /* hero word: rolled out like steel, narrow and tall to wide and flat */
-const words=$$('.roll b'),vid=$('.hero video');let paused=calm,cycle;const SHOT=3.8;
+const words=$$('.roll b'),vid=$('.hero video');let paused=calm,cycle;
+// the word changes on the film's own cuts
+const CUTS=[0,3.9,8.9,12.15,16.53,20.86],END=24.54,cutAt=t=>Math.max(0,CUTS.filter(c=>t>=c).length-1),len=k=>(CUTS[k+1]??END)-CUTS[k];
 if(words.length){
   const enter=w=>gsap.fromTo(w,{'--w':62,scaleY:1.5,yPercent:60,opacity:0},{'--w':116,scaleY:1,yPercent:0,opacity:1,duration:1.25,ease:'expo.out'});
-  const bs=$$('.beat i'),beat=k=>bs.forEach((x,j)=>{x.className=j<k?'done':'';if(j===k){void x.offsetWidth;x.className='on';x.style.setProperty('--d',-(vid.paused?0:vid.currentTime%SHOT)+'s')}});
+  const bs=$$('.beat i'),beat=k=>bs.forEach((x,j)=>{x.className=j<k?'done':'';if(j===k){void x.offsetWidth;x.className='on';const q=cutAt(vid.currentTime);x.style.setProperty('--t',(vid.paused?3.8:len(q))+'s');x.style.setProperty('--d',-(vid.paused?0:vid.currentTime-CUTS[q])+'s')}});
   let i=0,busy=0,idle=0,seen=true;const go=k=>{busy=1;idle=0;const a=words[i];i=k;const b=words[i];beat(i);
     gsap.to(a,{'--w':125,scaleY:0,opacity:0,duration:.45,ease:'power3.in',onComplete(){a.classList.remove('on');gsap.set(a,{clearProps:'all'});b.classList.add('on');enter(b);busy=0}})};
-  // the film changes shot every 3.8 s and the word changes with it; a plain timer takes over if the film cannot play
-  const run=()=>{clearInterval(cycle);cycle=setInterval(()=>{if(document.hidden||!seen||busy)return;if(!vid.paused&&vid.readyState>2){const k=Math.floor(vid.currentTime/SHOT)%words.length;idle=0;if(k!==i)go(k)}else if((idle+=.1)>=SHOT)go((i+1)%words.length)},100)};
-  const wait=document.documentElement.classList.contains('intro')?1.5:0;if(!calm){gsap.set(words[0],{opacity:0});gsap.delayedCall(wait,()=>{enter(words[0]);beat(0);run()});gsap.from('.lead,.hero .btns>*',{y:40,opacity:0,duration:1,ease:'expo.out',stagger:.09,delay:wait+.25})}
+  // a plain timer takes over if the film cannot play
+  const run=()=>{clearInterval(cycle);cycle=setInterval(()=>{if(document.hidden||!seen||busy)return;if(!vid.paused&&vid.readyState>2){const k=cutAt(vid.currentTime)%words.length;idle=0;if(k!==i)go(k)}else if((idle+=.1)>=3.8)go((i+1)%words.length)},100)};
+  const wait=document.documentElement.classList.contains('intro')?1.5:0;if(!calm){gsap.set(words[0],{opacity:0});gsap.delayedCall(wait,()=>{enter(words[0]);beat(0);run()});gsap.from('.lead,.hero .btns>*',{y:40,opacity:0,duration:1,ease:'expo.out',stagger:.09,delay:wait+.25});gsap.from(vid,{scale:1.2,duration:2.8,ease:'expo.out',delay:wait*.8})}
   const pb=$('.pause'),set=p=>{paused=p;clearInterval(cycle);bs.forEach(x=>x.className='');p?vid.pause():(vid.play().catch(()=>{}),run());pb.textContent=p?'Play video':'Pause video';pb.setAttribute('aria-pressed',p)};
   pb.onclick=()=>set(!paused);if(calm)set(true);
   new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(!paused)e.isIntersecting?vid.play().catch(()=>{}):vid.pause()}).observe(vid);
@@ -42,9 +44,16 @@ if(!calm){
   // figures roll up like a counter
   $$('[data-n]').forEach(d=>{const t=d.textContent;d.setAttribute('aria-label',t);d.innerHTML=[...t].map(c=>`<span class="dig" aria-hidden="true">${Array.from({length:+c+11},(_,k)=>`<span>${k%10}</span>`).join('')}</span>`).join('');
     [...d.children].forEach((g,k)=>gsap.fromTo(g.children,{yPercent:0},{yPercent:-100*(g.children.length-1),duration:1.8+k*.35,ease:'expo.inOut',scrollTrigger:{trigger:d,start:'top 92%'}}))});
-  const reel=$('.reel');if(reel){reel.classList.add('moving');const tl=gsap.timeline({scrollTrigger:{trigger:reel,start:'top 60%',end:'bottom bottom',scrub:.4,invalidateOnRefresh:true}});
-    const far=()=>innerHeight*.52+innerWidth*.19,thin=()=>innerWidth*.03;
-    tl.fromTo('.jaw.a',{rotation:-20,y:()=>-thin()},{y:()=>-far(),duration:1,ease:'power2.in'}).fromTo('.jaw.b',{rotation:-20,y:thin},{y:far,duration:1,ease:'power2.in'},0).fromTo('.reel-t',{y:70,autoAlpha:0},{y:0,autoAlpha:1,duration:.24,ease:'power2.out',immediateRender:true},.76)}
+  // the film seen through the logo; scrolling flies through the emblem's middle bar
+  const reel=$('.reel');if(reel){reel.classList.add('moving');const cv=$('.win'),g=cv.getContext('2d'),ps=$$('.giant path').map(p=>new Path2D(p.getAttribute('d')));let W,H,D,z=0;
+    const draw=()=>{const u=gsap.utils.clamp(0,1,(z-.12)/.66);cv.style.visibility=u>=1?'hidden':'';if(u>=1)return;
+      const s0=W*(W<760?.9:.84)/1616,s1=(H*1.1+W*.5)/40,e=u*u*(3-2*u),s=s0*Math.pow(s1/s0,e),k=Math.pow(1-e,1.6);
+      // the middle bar (180,180) travels from its place in the logo to the centre of the screen
+      const x=W/2+(180-808)*s0*k,y=H/2;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.fillStyle='#F3F4F4';g.fillRect(0,0,cv.width,cv.height);
+      g.globalCompositeOperation='destination-out';g.setTransform(D*s,0,0,D*s,D*(x-180*s),D*(y-180*s));ps.forEach(p=>g.fill(p))};
+    const fit=()=>{W=cv.clientWidth;H=cv.clientHeight;D=Math.min(devicePixelRatio,1.5);cv.width=W*D;cv.height=H*D;draw()};new ResizeObserver(fit).observe(cv);fit();
+    const o={z:0};gsap.timeline({scrollTrigger:{trigger:reel,start:'top top',end:'bottom bottom',scrub:.5}})
+      .to(o,{z:1,duration:1,ease:'none',onUpdate(){z=o.z;draw();reel.style.setProperty('--dim',gsap.utils.clamp(0,1,(z-.6)/.2))}}).fromTo('.reel-t',{y:70,autoAlpha:0},{y:0,autoAlpha:1,duration:.16,ease:'power2.out',immediateRender:true},.76)}
   $$('.wall-g>div').forEach((d,k)=>gsap.fromTo(d,{y:()=>(k%2?-1:1)*innerHeight*.2},{y:()=>(k%2?1:-1)*innerHeight*.2,ease:'none',scrollTrigger:{trigger:'.wall',start:'top bottom',end:'bottom top',scrub:true,invalidateOnRefresh:true}}));
   const rows=$('.rows');if(rows){rows.classList.add('lit');$$('article',rows).forEach(a=>{a.prepend(document.createElement('i'));gsap.fromTo(a,{'--l':0},{'--l':1,duration:1.3,ease:'expo.out',scrollTrigger:{trigger:a,start:'top 92%'}});ScrollTrigger.create({trigger:a,start:'top 58%',end:'bottom 58%',toggleClass:'now'})})}
   $$('.deck article').forEach((a,i,all)=>{gsap.from($('h3',a),{xPercent:5,ease:'none',scrollTrigger:{trigger:a,start:'top bottom',end:'top top',scrub:true}});if(all[i+1])gsap.to($('.wrap',a),{yPercent:-14,opacity:.25,ease:'none',scrollTrigger:{trigger:all[i+1],start:'top bottom',end:'top top',scrub:true}})});
@@ -67,19 +76,17 @@ if(val&&!calm){let gl;try{gl=document.createElement('canvas').getContext('webgl2
     const st=ScrollTrigger.create({trigger:val,start:'top top',end:'bottom bottom',onUpdate:s=>upd(s.progress)});
     new IntersectionObserver(async(es,o)=>{if(!es.some(e=>e.isIntersecting))return;o.disconnect();try{const m=await import('./beam.js');beam=m.default($('canvas',val),$$('.flat path',val).map(p=>p.getAttribute('d')));beam.set(st.progress,true);new IntersectionObserver(([e])=>beam.run(e.isIntersecting)).observe(val)}catch(e){console.error(e);val.classList.remove('live');ScrollTrigger.refresh()}},{rootMargin:'1200px'}).observe(val);
   }}
-ScrollTrigger.sort();
 
 /* company film */
 // background loops run only while they can be seen
-if(!calm)$$('.reel [data-loop],.phero [data-loop]').forEach(v=>new IntersectionObserver(([e])=>e.isIntersecting?v.play().catch(()=>{}):v.pause(),{rootMargin:v.closest('.reel')?'0px 0px -12% 0px':'0px'}).observe(v));
+if(!calm)$$('.reel [data-loop],.phero [data-loop]').forEach(v=>{const at=+v.dataset.at||0;v.addEventListener('loadedmetadata',()=>{v.currentTime=at},{once:true});v.addEventListener('playing',()=>{const ok=()=>v.currentTime>=at-.1&&!v.seeking?v.classList.add('rolling'):requestAnimationFrame(ok);ok()},{once:true});new IntersectionObserver(([e])=>e.isIntersecting?v.play().catch(()=>{}):v.pause(),{rootMargin:v.closest('.reel')?'0px 0px -12% 0px':'0px'}).observe(v)});
 const th=$('#theatre');if(th){const v=$('video',th);$('#watch').onclick=()=>{th.showModal();lenis?.stop();v.play().catch(()=>{})};th.addEventListener('close',()=>{v.pause();lenis?.start()})}
 
 /* services */
-const pans=$$('.pan'),narrow=matchMedia('(max-width:900px)');let inView=false;
-const roll=p=>{if(!calm)pans.forEach(q=>{const v=$('video',q);if(q===p&&inView){v.onplaying=()=>v.classList.add('rolling');v.play().catch(()=>{})}else v.pause()})};
-const openPan=p=>{if(p.classList.contains('on')&&inView&&!$('video',p).paused)return;pans.forEach(q=>{q.classList.toggle('on',q===p);$('button',q).setAttribute('aria-expanded',q===p)});roll(p)};
-if(pans.length){new IntersectionObserver(([e])=>{inView=e.isIntersecting;if(!narrow.matches||!inView)roll($('.pan.on'))}).observe($('.acc'));
-  const mid=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&narrow.matches){inView=true;openPan(e.target)}}),{rootMargin:'-50% 0px -49% 0px'});pans.forEach(p=>mid.observe(p))}
+const pans=$$('.pan');
+const openPan=p=>{if(p.classList.contains('on'))return;pans.forEach(q=>{q.classList.toggle('on',q===p);$('button',q).setAttribute('aria-expanded',q===p)})};
+// on a computer the six services open one after another as the page scrolls
+if(pans.length&&!calm&&wideMq){let step=0;ScrollTrigger.create({trigger:'.acc',pin:true,start:'center 54%',end:'+=170%',onUpdate(s){const k=Math.min(5,Math.floor(s.progress*6));if(k!==step){step=k;openPan(pans[k])}}})}
 pans.forEach(p=>{p.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')openPan(p)});p.addEventListener('click',()=>openPan(p));p.addEventListener('focusin',()=>openPan(p))});
 
 /* dialogs */
@@ -116,3 +123,9 @@ $$('form[data-form]').forEach(f=>f.addEventListener('submit',async e=>{e.prevent
       if(ok){note('Success',j?.message||'Your message has been submitted successfully.');f.reset();anon?.dispatchEvent(new Event('change'))}else note('Failed',j?.message||t||'Something went wrong.');window.grecaptcha?.reset?.()}
   }catch{offline()}b.disabled=false}));
 addEventListener('load',()=>ScrollTrigger.refresh());document.fonts?.ready.then(()=>ScrollTrigger.refresh());
+
+/* pointer: cards lean, red buttons pull */
+if(!calm&&wideMq){$$('.prod .im,.cat').forEach(c=>{c.classList.add('lean');gsap.set(c,{transformPerspective:900});const rx=gsap.quickTo(c,'rotationX',{duration:.5,ease:'power3'}),ry=gsap.quickTo(c,'rotationY',{duration:.5,ease:'power3'});
+    c.addEventListener('pointermove',e=>{const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;c.classList.add('lit');c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');rx((.5-y)*9);ry((x-.5)*11)});c.addEventListener('pointerleave',()=>{c.classList.remove('lit');rx(0);ry(0)})});
+  $$('main .btn.red').forEach(b=>{const x=gsap.quickTo(b,'x',{duration:.6,ease:'power3'}),y=gsap.quickTo(b,'y',{duration:.6,ease:'power3'});b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();x((e.clientX-r.left-r.width/2)*.18);y((e.clientY-r.top-r.height/2)*.3)});b.addEventListener('pointerleave',()=>{x(0);y(0)})})}
+ScrollTrigger.sort();ScrollTrigger.refresh();
